@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Heydon 98</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#5b1a8f">
+<style>
+:root{--desk:#008080;--face:#c0c0c0;--hi:#fff;--lo:#808080;--dk:#000;--tx:#000;--fld:#fff;--t1:#000080;--t2:#1084d0;--t3:#1084d0;--ok:#c8f0c8;--pop:#c0c0c0;--tram:#008000}
+@media (prefers-color-scheme:dark){:root{--desk:#004040;--face:#3a3a3a;--hi:#6a6a6a;--lo:#1a1a1a;--tx:#eee;--fld:#111;--ok:#1d4a1d}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--desk);color:var(--tx);font:14px Tahoma,Verdana,sans-serif;padding:8px}
+.win{max-width:980px;margin:0 auto;background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:4px 4px 0 var(--dk)}
+.tb{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:3px 6px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.logo{font:bold 14px Tahoma,Verdana,sans-serif}
+.n98{margin-left:4px}
+.in{padding:10px}
+button,select,input{font:inherit;color:var(--tx)}
+button{background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);padding:4px 10px;cursor:pointer;min-height:30px}
+button:active,button.on{border-color:var(--dk) var(--hi) var(--hi) var(--dk)}button.on{font-weight:bold}
+input[type=text],input[type=number],input[type=date],input[type=password],select{background:var(--fld);border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);padding:4px;max-width:100%}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--tram)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.box{border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);padding:8px;margin:8px 0}
+.sc{overflow-x:auto}
+table.g{border-collapse:collapse;width:100%;background:var(--fld)}
+table.g th,table.g td{border:1px solid var(--lo);padding:4px;text-align:center}
+table.g td:first-child,table.g th:first-child{text-align:left;min-width:130px}
+td.off{color:var(--lo)}td.ok{background:var(--ok)}.bonus{opacity:.8}
+.nm{width:60px}
+.dot{display:inline-block;width:10px;height:10px;margin-right:6px;border:1px solid var(--dk)}
+.bar{height:16px;background:var(--fld);border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+.bar i{display:block;height:100%}
+.mb{display:inline-block;width:12px;height:26px;background:var(--fld);border:1px solid var(--lo);vertical-align:bottom;margin-right:2px;position:relative}
+.mb i{position:absolute;bottom:0;left:0;right:0}
+h2{font:bold 14px Tahoma,Verdana,sans-serif;margin:12px 0 4px;text-transform:uppercase}
+small,.mut{color:var(--lo)}
+.board{background:var(--fld);font:bold 14px Tahoma,Verdana,sans-serif;padding:5px 8px;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);margin:6px 0}
+.rt{display:inline-block;min-width:22px;text-align:center;background:var(--pop);font-weight:bold;border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);padding:0 4px;margin-right:6px}
+.big{display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px dotted var(--lo);font-size:16px}
+.big input[type=checkbox]{width:30px;height:30px}
+.big input[type=number]{width:84px;font-size:18px}
+.tr{display:flex;align-items:flex-end;gap:4px;height:100px;border-bottom:2px solid var(--dk);padding:4px}
+.tr div{flex:1;background:#000080;min-height:2px;position:relative}
+.tr span{position:absolute;top:-14px;left:0;font-size:10px}
+.mc{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.dh{text-align:center}
+.d{min-height:54px;background:var(--fld);border:1px solid var(--lo);padding:2px;cursor:pointer;font-size:12px;overflow:hidden}
+.d.td{border:2px solid var(--t1)}.d.sel{outline:3px solid var(--t3)}.d.out{opacity:.45}
+.d.blk{background:repeating-linear-gradient(45deg,var(--fld) 0 5px,rgba(255,230,0,.5) 5px 10px)}
+.pt{display:inline-block;width:7px;height:7px;border-radius:50%;margin:1px;border:1.5px solid}
+.err{background:#ffffc0;color:#000;border:2px solid #000;padding:6px;margin:6px 0}
+.foot{text-align:center;font-size:11px;margin-top:10px;color:var(--lo)}
+</style></head><body>
+<div class="win"><div class="tb"><span class="logo">💾 Heydon<span class="n98">98</span></span><span id="who"></span></div><div class="in" id="app">Loading…</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL='https://eostwfhuuhjunesreifg.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_tdh-3kFN8Cg7QGEuRaSNlw_HkS6IWHn';
+const DOMAIN='@foundations.school';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const AR=[['Health','#e0115f'],['Attendance','#2563eb'],['Community','#00a651'],['Productivity','#e07b00'],['Growth','#8b2fc9']];
+const p=n=>String(n).padStart(2,'0'),fd=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),pd=s=>new Date(s+'T00:00:00');
+const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return fd(d)};
+const dow=s=>(pd(s).getDay()+6)%7,mon=s=>add(s,-dow(s));
+const fmt=s=>pd(s).toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const TODAY=fd(new Date());
+const S={me:null,sid:null,vsid:null,tab:'students',dt:'week',wk:mon(TODAY),cm:TODAY.slice(0,7),day:TODAY,terms:[],blocked:[],ub:new Set(),st:{},people:[],lg:{},cf:null,err:'',busy:true};
+const blk=d=>S.blocked.find(b=>d>=b.s&&d<=b.e);
+const termOK=d=>!S.terms.length||S.terms.some(t=>d>=t.s&&d<=t.e);
+const avail=(st,sid,d)=>{if(dow(d)>4&&!st.wknd)return false;if(!termOK(d)&&!st.hol)return false;return!blk(d)||S.ub.has(sid+'_'+d)};
+const gv=(sid,d,g)=>S.lg[sid+'_'+mon(d)]?.[d]?.[g]??0;
+const pc=(m,n)=>n?Math.round(m/n*100):0;
+// Weekly engine: a goal is judged over the week, not each day.
+function gweek(g,st,sid,w){const ds=[0,1,2,3,4,5,6].map(i=>add(w,i)).filter(d=>d>=g.from&&d<=g.to&&avail(st,sid,d));
+ const sc=ds.filter(d=>g.days.includes(dow(d)));if(!sc.length)return null;
+ const done=ds.reduce((a,d)=>{const v=gv(sid,d,g.id);return a+(g.type==='n'?v:v>0?1:0)},0);
+ const tg=g.type==='n'?g.t:(g.t>0?Math.min(g.t,ds.length):sc.length);return{ds,sc,done,tg,p:Math.min(1,done/tg)}}
+function dayOK(g,st,sid,d){const v=gv(sid,d,g.id);if(g.type!=='n')return v>0;const r=gweek(g,st,sid,mon(d));return r?v>=Math.ceil(g.t/r.sc.length):v>0}
+function aim(g,sid,d,r){const rem=r.sc.filter(x=>x>=d).length,before=r.ds.filter(x=>x<d).reduce((a,x)=>a+gv(sid,x,g.id),0);return rem?Math.ceil(Math.max(0,r.tg-before)/rem):0}
+function wst(st,sid,w){const a=AR.map(()=>({n:0,m:0}));let n=0,m=0;st.goals.forEach(g=>{const r=gweek(g,st,sid,w);if(!r)return;a[g.a].n++;a[g.a].m+=r.p;n++;m+=r.p});return{a,n,m}}
+async function all(q){let o=[],f=0;for(;;){const{data,error}=await q().range(f,f+999);if(error)throw error;o=o.concat(data);if(data.length<1000)return o;f+=1000}}
+async function load(fresh){S.busy=true;try{
+ const{data:{session}}=await sb.auth.getSession();if(!session){S.me=null;S.busy=false;return R(true)}
+ const pr=await all(()=>sb.from('profiles').select('*'));
+ S.me=pr.find(x=>x.id===session.user.id);
+ if(!S.me){S.err='Your account has no profile yet. Ask the coordinator.';S.busy=false;return R(true)}
+ S.people=pr.filter(x=>x.role!=='student'||S.me.role==='admin');S.st={};
+ pr.filter(x=>x.role==='student').forEach(x=>S.st[x.id]={name:x.name,username:x.username,hol:x.hol,wknd:x.wknd,goals:[]});
+ (await all(()=>sb.from('goals').select('*'))).forEach(g=>{const s=S.st[g.student_id];if(s)s.goals.push({id:g.id,a:g.area,title:g.title,type:g.type,t:g.target,u:g.unit,days:g.days,from:g.from_date,to:g.to_date})});
+ const{data:c}=await sb.from('config').select('terms,blocked').eq('id',1).maybeSingle();S.terms=c?.terms||[];S.blocked=c?.blocked||[];
+ S.ub=new Set((await all(()=>sb.from('unblocks').select('*'))).map(r=>r.student_id+'_'+r.day));
+ const since=add(TODAY,-120);S.lg={};
+ (await all(()=>sb.from('logs').select('student_id,goal_id,day,value').gte('day',since).order('day'))).forEach(r=>{const k=r.student_id+'_'+mon(r.day);((S.lg[k]=S.lg[k]||{})[r.day]=S.lg[k][r.day]||{})[r.goal_id]=r.value});
+ if(S.me.role==='student'){S.sid=S.me.id;S.vsid=S.me.id;if(fresh)S.tab='today'}
+}catch(e){S.err=e.message||'Load failed'}S.busy=false;R(fresh)}
+async function setv(sid,d,g,v){const k=sid+'_'+mon(d);((S.lg[k]=S.lg[k]||{})[d]=S.lg[k][d]||{})[g]=v;
+ const{error}=await sb.from('logs').upsert({student_id:sid,goal_id:g,day:d,value:v},{onConflict:'goal_id,day'});if(error)S.err='Could not save: '+error.message}
+
+const bar=(q,c)=>`<div class=bar><i style="width:${q}%;background:${c||'var(--t2)'}"></i></div>`;
+const chip=i=>`<span class=rt>${i+1}</span>`;
+function cell(g,d,v,ed){if(g.type==='n')return ed?`<input type=number class=nm min=0 data-a=num data-d=${d} data-g=${g.id} value="${v||''}">`:(v||0);
+ return `<input type=checkbox data-a=tick data-d=${d} data-g=${g.id} ${v?'checked':''} ${ed?'':'disabled'}>`}
+function grid(st,sid,w,ed){const nd=st.wknd?7:5,days=[...Array(nd)].map((_,i)=>add(w,i));let any=0;
+ let h=`<div class=sc><table class=g><tr><th>Goal${days.map((d,i)=>`<th>${'MTWTFSS'[i]}${blk(d)?'🚧':''}<br><small>${d.slice(8)}/${d.slice(5,7)}</small>`).join('')}<th>Week</tr>`;
+ AR.forEach((A,ai)=>st.goals.filter(g=>g.a===ai).forEach(g=>{any=1;const r=gweek(g,st,sid,w);
+  h+=`<tr><td><i class=dot style="background:${A[1]}"></i>${E(g.title)}${g.type==='n'?` <small>(${g.t} ${E(g.u)}/wk)</small>`:g.t>0?` <small>(${g.t}×/wk)</small>`:''}`;
+  days.forEach(d=>{if(d<g.from||d>g.to){h+='<td class=off>·';return}if(!avail(st,sid,d)){h+=`<td class=off>${blk(d)?'🚧':'·'}`;return}
+   const sch=g.days.includes(dow(d));h+=`<td class="${dayOK(g,st,sid,d)?'ok':''} ${sch?'':'bonus'}">${cell(g,d,gv(sid,d,g.id),ed&&d<=TODAY)}`});
+  h+=`<td>${r?`<b>${Math.round(r.p*100)}%</b><br><small>${Math.round(r.done)}/${r.tg}</small>`:'–'}</tr>`}));
+ return h+'</table></div>'+(any?'<small>Faded boxes are extra days: you can still log them to catch up.</small>':'<p class=mut>No goals yet.</p>')}
+const wnav=w=>`<div class=row><button data-a=wk data-n=-7>◄ Prev</button><b>Week of ${w.slice(8)}/${w.slice(5,7)}/${w.slice(0,4)}</b><button data-a=wk data-n=7>Next ►</button><button data-a=wk data-n=0>This week</button></div>`;
+function dayV(st,sid,d,ed){const b=blk(d),ok=avail(st,sid,d);let h=`<div class=board>${fmt(d)}${d===TODAY?' · today':''}</div>`;
+ if(!ok){if(b)return h+`<p>🚧 <b>${E(b.l)}</b> — blocked, no goals today.</p>`+(ed?`<button data-a=optin data-on=1 data-d=${d} data-s=${sid}>Track this day anyway</button>`:'');
+  return h+`<p class=mut>${dow(d)>4&&!st.wknd?'Weekend — not tracked.':'School holidays — not tracked.'}</p>`}
+ if(b)h+=`<p>🚧 ${E(b.l)} — tracking this day by choice. ${ed?`<button data-a=optin data-on=0 data-d=${d} data-s=${sid}>Stop tracking</button>`:''}</p>`;
+ let n=0;AR.forEach((A,ai)=>{const rows=st.goals.filter(g=>g.a===ai&&d>=g.from&&d<=g.to).map(g=>({g,r:gweek(g,st,sid,mon(d))})).filter(x=>x.r);if(!rows.length)return;
+  h+=`<div class=box><b>${chip(ai)}${A[0].toUpperCase()}</b>`;
+  rows.forEach(({g,r})=>{n++;const sch=g.days.includes(dow(d)),v=gv(sid,d,g.id),u=E(g.u);let info;
+   if(g.type==='n')info=sch&&d>=TODAY?`aim ${aim(g,sid,d,r)} ${u} · week ${Math.round(r.done)}/${r.tg}`:`week ${Math.round(r.done)}/${r.tg} ${u}`;
+   else info=`${sch?'':'bonus day · '}week ${r.done}/${r.tg}`;
+   h+=`<div class="big ${sch?'':'bonus'}">${cell(g,d,v,ed&&d<=TODAY)}<span>${E(g.title)}${dayOK(g,st,sid,d)?' ✔':''}<br><small>${info}</small></span></div>`});h+='</div>'});
+ if(!n)return h+'<p class=mut>No goals on this day.</p>';
+ const w=wst(st,sid,mon(d));return h+`<b>Week so far: ${pc(w.m,w.n)}%</b>${bar(pc(w.m,w.n),'var(--tram)')}`}
+function monthV(st,sid,ed){const[y,m]=S.cm.split('-').map(Number),lead=dow(S.cm+'-01'),dim=new Date(y,m,0).getDate();
+ let h=`<div class=row><button data-a=cm data-n=-1>◄</button><b>${new Date(y,m-1,1).toLocaleDateString('en-AU',{month:'long',year:'numeric'})}</b><button data-a=cm data-n=1>►</button><button data-a=cm data-n=0>Today</button></div><div class=mc>${'MTWTFSS'.split('').map(x=>`<b class=dh>${x}</b>`).join('')}`;
+ for(let i=0;i<lead;i++)h+='<i></i>';
+ for(let n=1;n<=dim;n++){const d=`${S.cm}-${p(n)}`,b=blk(d),ok=avail(st,sid,d);let dots='';
+  if(ok)st.goals.forEach(g=>{if(d<g.from||d>g.to||!g.days.includes(dow(d)))return;const done=dayOK(g,st,sid,d);dots+=`<span class=pt style="border-color:${AR[g.a][1]};background:${done?AR[g.a][1]:'transparent'}"></span>`});
+  h+=`<div class="d ${d===TODAY?'td':''} ${d===S.day?'sel':''} ${b?'blk':''} ${!ok&&!b?'out':''}" data-a=day data-d=${d}>${n}${b?' 🚧':''}<br>${dots}</div>`}
+ return h+`</div><small>● done · ○ to do · 🚧 blocked · faded = not tracked. Tap a day to open it.</small>`+dayV(st,sid,S.day,ed)}
+function statsV(st,sid){const w=wst(st,sid,S.wk);let h=wnav(S.wk)+'<h2>This week by level</h2>';
+ AR.forEach((A,i)=>{const a=w.a[i];h+=`<div class=row><span style="width:130px">${chip(i)}${A[0]}</span><div style="flex:1;min-width:110px">${bar(pc(a.m,a.n),A[1])}</div><b style="width:44px">${a.n?pc(a.m,a.n)+'%':'–'}</b></div>`});
+ h+='<h2>Last 10 weeks</h2><div class=tr>';
+ for(let i=9;i>=0;i--){const x=wst(st,sid,add(S.wk,-7*i)),q=pc(x.m,x.n);h+=`<div style="height:${Math.max(q,2)}%"><span>${x.n?q:''}</span></div>`}
+ h+='</div><small>oldest → newest, % of weekly goals met</small>';
+ let streak=0,best=0;for(let i=0;i<26;i++){const x=wst(st,sid,add(mon(TODAY),-7*i)),q=pc(x.m,x.n);if(!x.n)continue;best=Math.max(best,q);if(i===0&&q<80)continue;if(q>=80)streak++;else break}
+ return h+`<div class=box>🔥 Weeks in a row at 80%+: <b>${streak}</b> &nbsp; ⭐ Best week (6 months): <b>${best}%</b></div>`}
+function planV(st,sid){const T=S.terms,wk=st.wknd?7:5;
+ let h=`<div class=box><b>Add a goal</b><div class=row><input type=text id=gt placeholder="e.g. Eat breakfast" size=24 autocapitalize=sentences>
+ <select id=ga>${AR.map((a,i)=>`<option value=${i}>${i+1}. ${a[0]}</option>`).join('')}</select>
+ <select id=gy><option value=t>Tick box (times a week)</option><option value=n>Number (weekly total)</option></select></div>
+ <div class=row><input type=number id=gn class=nm placeholder="amount"> <input type=text id=gu style="width:190px" placeholder="unit, e.g. minutes of schoolwork"></div>
+ <small>Number goals: the total for the whole week. It is split over the chosen days and re-adjusts if days are missed or blocked. Tick goals: times per week; leave empty for every chosen day.</small>
+ <div class=row>Days: ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].slice(0,wk).map((d,i)=>`<label><input type=checkbox id=gd${i} class=gd value=${i} ${i<5?'checked':''}>${d}</label>`).join(' ')}</div>
+ <div class=row>Plan for <select id=gs>${T.map((t,i)=>`<option value=t${i}>${E(t.n)}</option>`).join('')}<option value=y>${T.length?'Whole year':'(set up Calendar first)'}</option></select><button data-a=addgoal>Add goal</button></div></div>
+ <div class=row><label><input type=checkbox data-a=hol ${st.hol?'checked':''}> Track in school holidays</label><label><input type=checkbox data-a=wknd ${st.wknd?'checked':''}> Track weekends</label></div><h2>Current goals</h2>`;
+ AR.forEach((A,ai)=>st.goals.filter(g=>g.a===ai).forEach(g=>{h+=`<div class=row><i class=dot style="background:${A[1]}"></i><b>${E(g.title)}</b> <small>${g.type==='n'?g.t+' '+E(g.u)+'/wk':g.t>0?g.t+'×/wk':'every chosen day'} · ${g.days.map(d=>'MTWTFSS'[d]).join('')} · ${g.from} → ${g.to}</small> ${S.cf===g.id?`<button data-a=rmgoal data-id=${g.id}>Sure?</button>`:`<button data-a=cfgoal data-id=${g.id}>Delete</button>`}</div>`}));
+ return h}
+function detail(){const sid=S.vsid,st=S.st[sid];if(!st)return'<p>Student not found.</p>';const co=S.me.role==='admin';
+ const tabs=[['week','Week'],['cal','Calendar'],['stats','Stats']];if(co)tabs.splice(2,0,['plan','Plan']);
+ return `<div class=row><button data-a=back>◄ All students</button><h2 style="margin:0">${E(st.name)}</h2></div><div class=row>${tabs.map(t=>`<button class="${S.dt===t[0]?'on':''}" data-a=dt data-t=${t[0]}>${t[1]}</button>`).join('')}</div>`+
+ (S.dt==='week'?wnav(S.wk)+grid(st,sid,S.wk,co):S.dt==='cal'?monthV(st,sid,co):S.dt==='plan'?planV(st,sid):statsV(st,sid))}
+function list(){const ids=Object.keys(S.st).sort((a,b)=>S.st[a].name.localeCompare(S.st[b].name)),lw=add(mon(TODAY),-7);
+ let h='<div class=sc><table class=g><tr><th>Student<th>Levels 1–5<th>This wk<th>Last wk</tr>';
+ ids.forEach(id=>{const st=S.st[id],a=wst(st,id,mon(TODAY)),b=wst(st,id,lw);
+  h+=`<tr><td><a href="#" data-a=open data-id=${id}><b>${E(st.name)}</b></a><td>${a.a.map((x,i)=>`<span class=mb title="${AR[i][0]}"><i style="height:${pc(x.m,x.n)}%;background:${AR[i][1]}"></i></span>`).join('')}<td>${a.n?pc(a.m,a.n)+'%':'–'}<td>${b.n?pc(b.m,b.n)+'%':'–'}</tr>`});
+ return h+'</table></div>'+(ids.length?'':'<p class=mut>No students yet. Use the People tab.</p>')}
+function cal(){let h='<h2>Terms</h2><p>Anything outside a term counts as school holidays.</p>';
+ S.terms.forEach((t,i)=>h+=`<div class=row><b>${E(t.n)}</b> ${t.s} → ${t.e} <small>(${Math.ceil(((pd(t.e)-pd(t.s))/864e5+1)/7)} wks)</small> <button data-a=rmterm data-i=${i}>Remove</button></div>`);
+ h+=`<div class=box><div class=row><input type=text id=tn placeholder="Term 1" size=10> from <input type=date id=ts> to <input type=date id=te><button data-a=addterm>Add term</button></div></div>
+ <h2>Blocked days</h2><p>Public holidays and curriculum days. Blocked for every student, but each student can choose to track on the day anyway.</p>`;
+ S.blocked.forEach((b,i)=>h+=`<div class=row>🚧 <b>${E(b.l)}</b> ${b.s}${b.e!==b.s?' → '+b.e:''} <button data-a=rmblk data-i=${i}>Remove</button></div>`);
+ return h+`<div class=box><div class=row><input type=text id=bl placeholder="e.g. Labour Day" size=18 autocapitalize=sentences> <input type=date id=bs> to <input type=date id=be><button data-a=addblk>Block</button></div><small>Leave “to” empty for a single day.</small></div>`}
+function people(){let h=`<h2>Create account</h2><div class=box><div class=row><input type=text id=an placeholder="First name + initial" size=18 autocapitalize=words><input type=text id=au placeholder="username" size=12 autocapitalize=none autocorrect=off spellcheck=false><input type=text id=ap placeholder="password (6+)" size=12 autocapitalize=none autocorrect=off spellcheck=false>
+ <select id=ar><option value=student>Student</option><option value=teacher>Teacher</option></select><button data-a=mk>Create</button></div><small>Hand the username and password to the person. They stay signed in on their device.</small></div><h2>Accounts</h2>`;
+ [...S.people.filter(x=>x.role!=='student'),...Object.entries(S.st).map(([id,s])=>({id,role:'student',name:s.name,username:s.username}))]
+ .forEach(x=>h+=`<div class=row><b>${E(x.name)}</b> <small>${x.role} · ${E(x.username)}</small> ${x.id===S.me.id?'':S.cf===x.id?`<button data-a=rmp data-id=${x.id}>Sure?</button>`:`<button data-a=cfp data-id=${x.id}>Remove</button>`}</div>`);
+ return h}
+const login=()=>`<div class=board>Heydon 98 — Sign in</div><div class=box><div class=row><input type=text id=lu placeholder="Username or email" autocomplete=username autocapitalize=none autocorrect=off spellcheck=false><input type=password id=lp placeholder="Password" autocomplete=current-password autocapitalize=none autocorrect=off><button data-a=login>Go</button></div></div>`;
+function snap(){const o={};document.querySelectorAll('#app [id]').forEach(e=>{o[e.id]=e.type==='checkbox'?e.checked:e.value});return o}
+function R(fresh){const y=scrollY,o=fresh?null:snap();let h=S.err?`<div class=err>${E(S.err)} <button data-a=clr>OK</button></div>`:'';const me=S.me,r=me?.role;
+ $('#who').innerHTML=me?`${E(me.name)} <button data-a=out>Exit</button>`:'';
+ if(S.busy)h+='<p>Loading…</p>';else if(!me)h+=login();
+ else if(r==='student'){const st=S.st[S.sid],t=S.tab==='students'?'today':S.tab;
+  h+=`<div class=row>${[['today','Today'],['cal','Calendar'],['week','My week'],['stats','Progress']].map(x=>`<button class="${t===x[0]?'on':''}" data-a=tab data-t=${x[0]}>${x[1]}</button>`).join('')}</div>`;
+  h+=!st?'<p>No plan yet.</p>':t==='today'?dayV(st,S.sid,TODAY,true):t==='cal'?monthV(st,S.sid,true):t==='week'?wnav(S.wk)+grid(st,S.sid,S.wk,true):statsV(st,S.sid)}
+ else{if(r==='admin')h+=`<div class=row>${[['students','Students'],['people','People'],['cal','Calendar']].map(x=>`<button class="${S.tab===x[0]?'on':''}" data-a=tab data-t=${x[0]}>${x[1]}</button>`).join('')}</div>`;
+  h+=S.tab==='people'&&r==='admin'?people():S.tab==='cal'&&r==='admin'?cal():S.vsid?detail():list()}
+ h+='';
+ $('#app').innerHTML=h;if(o)for(const k in o){const e=document.getElementById(k);if(e)e.type==='checkbox'?e.checked=o[k]:e.value=o[k]}scrollTo(0,y)}
+const val=id=>$('#'+id)?.value.trim();
+async function saveCfg(){const{error}=await sb.from('config').upsert({id:1,terms:S.terms,blocked:S.blocked});if(error)S.err=error.message}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.type==='checkbox'||b.type==='number')return;const a=b.dataset.a,st=S.st[S.vsid];let fresh=false;if(a==='open')e.preventDefault();
+ if(a==='clr')S.err='';
+ else if(a==='login'){let u=val('lu').toLowerCase();if(!u.includes('@'))u+=DOMAIN;const{error}=await sb.auth.signInWithPassword({email:u,password:$('#lp').value});if(error)S.err='Wrong username or password.';else return load(true)}
+ else if(a==='out'){await sb.auth.signOut();S.me=null;S.vsid=null;S.st={};S.lg={};fresh=true}
+ else if(a==='tab'){S.tab=b.dataset.t;if(S.tab==='students'&&S.me.role!=='student')S.vsid=null;fresh=true}
+ else if(a==='dt'){S.dt=b.dataset.t;fresh=true}
+ else if(a==='wk'){const n=+b.dataset.n;S.wk=n?add(S.wk,n):mon(TODAY)}
+ else if(a==='cm'){const n=+b.dataset.n;if(!n){S.cm=TODAY.slice(0,7);S.day=TODAY}else{const[y,m]=S.cm.split('-').map(Number),d=new Date(y,m-1+n,1);S.cm=d.getFullYear()+'-'+p(d.getMonth()+1)}}
+ else if(a==='day')S.day=b.dataset.d;
+ else if(a==='open'){S.vsid=b.dataset.id;S.dt='week';S.day=TODAY;fresh=true}
+ else if(a==='back'){S.vsid=null;fresh=true}
+ else if(a==='optin'){const sid=b.dataset.s,d=b.dataset.d,on=b.dataset.on==='1';
+  const r=on?await sb.from('unblocks').insert({student_id:sid,day:d}):await sb.from('unblocks').delete().eq('student_id',sid).eq('day',d);
+  if(r.error)S.err=r.error.message;else on?S.ub.add(sid+'_'+d):S.ub.delete(sid+'_'+d)}
+ else if(a==='addgoal'){const t=val('gt'),sc=val('gs'),T=S.terms;if(!t)S.err='Give the goal a name.';else if(!T.length)S.err='Set up the Calendar first.';else{
+   const ty=val('gy'),amt=+val('gn')||0,days=[...document.querySelectorAll('.gd:checked')].map(x=>+x.value);
+   if(!days.length)S.err='Pick at least one day.';else if(ty==='n'&&amt<=0)S.err='Enter the weekly total for a number goal.';else{
+   const r=sc==='y'?[T.map(x=>x.s).sort()[0],T.map(x=>x.e).sort().pop()]:[T[+sc.slice(1)].s,T[+sc.slice(1)].e];
+   const{data,error}=await sb.from('goals').insert({student_id:S.vsid,area:+val('ga'),title:t,type:ty,target:ty==='n'?amt:Math.min(amt,7),unit:val('gu')||'',days,from_date:r[0],to_date:r[1]}).select().single();
+   if(error)S.err=error.message;else{st.goals.push({id:data.id,a:data.area,title:data.title,type:data.type,t:data.target,u:data.unit,days:data.days,from:data.from_date,to:data.to_date});fresh=true}}}}
+ else if(a==='cfgoal'||a==='cfp')S.cf=b.dataset.id;
+ else if(a==='rmgoal'){const{error}=await sb.from('goals').delete().eq('id',b.dataset.id);if(error)S.err=error.message;else st.goals=st.goals.filter(g=>g.id!==b.dataset.id);S.cf=null}
+ else if(a==='rmp'){const{error}=await sb.from('profiles').delete().eq('id',b.dataset.id);S.cf=null;if(error)S.err=error.message;else return load(true)}
+ else if(a==='addterm'){const s=val('ts'),en=val('te');if(s&&en&&s<=en){S.terms.push({n:val('tn')||'Term '+(S.terms.length+1),s,e:en});S.terms.sort((x,y)=>x.s.localeCompare(y.s));await saveCfg();fresh=true}else S.err='Pick a start and end date.'}
+ else if(a==='rmterm'){S.terms.splice(+b.dataset.i,1);await saveCfg()}
+ else if(a==='addblk'){const s=val('bs'),en=val('be')||s;if(s&&en>=s){S.blocked.push({l:val('bl')||'Blocked',s,e:en});S.blocked.sort((x,y)=>x.s.localeCompare(y.s));await saveCfg();fresh=true}else S.err='Pick a date.'}
+ else if(a==='rmblk'){S.blocked.splice(+b.dataset.i,1);await saveCfg()}
+ else if(a==='mk'){const n=val('an'),u=val('au').toLowerCase().replace(/[^a-z0-9._-]/g,''),pw=$('#ap').value,role=val('ar');
+  if(!n||!u||pw.length<6)S.err='Need a name, username and a password of 6+ characters.';else{
+   const c2=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'tmp'}});
+   const{data,error}=await c2.auth.signUp({email:u+DOMAIN,password:pw});
+   if(error||!data.user)S.err=error?.message||'Could not create user.';else{
+    const r=await sb.from('profiles').insert({id:data.user.id,role,name:n,username:u});if(r.error)S.err=r.error.message;else return load(true)}}}
+ R(fresh)});
+document.addEventListener('change',async e=>{const b=e.target,sid=S.me?.role==='student'?S.sid:S.vsid;if(!b.dataset?.a)return;
+ if(b.dataset.a==='tick')await setv(sid,b.dataset.d,b.dataset.g,b.checked?1:0);
+ else if(b.dataset.a==='num')await setv(sid,b.dataset.d,b.dataset.g,Math.max(0,+b.value||0));
+ else if(b.dataset.a==='hol'||b.dataset.a==='wknd'){S.st[sid][b.dataset.a]=b.checked;const{error}=await sb.from('profiles').update({[b.dataset.a]:b.checked}).eq('id',sid);if(error)S.err=error.message}
+ R()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.me&&!/INPUT/.test(document.activeElement?.tagName))load()});
+R();load(true);
+</script></body></html>
